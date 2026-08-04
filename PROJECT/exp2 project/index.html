@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>String Matching Algorithm Comparator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>String Matching Algorithm Comparator</h1>
+
+    <p class="subtitle">
+        Compare Naive Search, Rabin-Karp and KMP Algorithms
+    </p>
+
+    <label>Enter Text</label>
+
+    <textarea
+        id="textInput"
+        rows="6"
+        placeholder="Enter the text..."
+    ></textarea>
+
+    <label>Enter Pattern</label>
+
+    <input
+        type="text"
+        id="patternInput"
+        placeholder="Enter pattern..."
+    >
+
+    <br><br>
+
+    <button onclick="compareAlgorithms()">
+        Compare Algorithms
+    </button>
+
+    <br><br>
+
+    <div id="result"></div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
