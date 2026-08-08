@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>College Queen Placement Planner</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background:#f2f2f2;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            margin:0;
+        }
+
+        .container{
+            width:700px;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px gray;
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        label{
+            font-weight:bold;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            margin-top:8px;
+            box-sizing:border-box;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            background:#007BFF;
+            color:white;
+            border:none;
+            font-size:16px;
+            cursor:pointer;
+            margin-top:15px;
+        }
+
+        button:hover{
+            background:#0056b3;
+        }
+
+        .result{
+            margin-top:20px;
+            padding:10px;
+            background:#f8f8f8;
+            border-radius:5px;
+        }
+
+        pre{
+            white-space:pre-wrap;
+            font-size:15px;
+        }
+
+        .board{
+            display:grid;
+            gap:2px;
+            margin-top:10px;
+            width:max-content;
+        }
+
+        .cell{
+            width:35px;
+            height:35px;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            border:1px solid #999;
+            font-weight:bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>College Queen Placement Planner</h2>
+
+    <p>
+        Place N queens on an N × N board so that no two queens
+        attack each other.
+    </p>
+
+    <label>Enter N:</label>
+
+    <input
+        type="number"
+        id="nInput"
+        min="4"
+        max="10"
+        value="4"
+    >
+
+    <button onclick="solveQueens()">
+        Find Queen Arrangements
+    </button>
+
+    <div class="result">
+        <h3>Result</h3>
+        <pre id="result"></pre>
+    </div>
+
+    <div class="result">
+        <h3>First Solution</h3>
+        <div id="board"></div>
+    </div>
+
+</div>
+
+<script>
+
+function isSafe(board, row, col, n){
+
+    for(let i = 0; i < row; i++){
+
+        if(board[i] === col)
+            return false;
+
+        if(Math.abs(board[i] - col) === Math.abs(i - row))
+            return false;
+    }
+
+    return true;
+}
+
+
+function solveQueens(){
+
+    let n = parseInt(document.getElementById("nInput").value);
+
+    if(n < 4 || n > 10){
+        alert("Enter N between 4 and 10.");
+        return;
+    }
+
+    let board = new Array(n).fill(-1);
+    let solutions = [];
+    let backtracks = 0;
+
+    function backtrack(row){
+
+        if(row === n){
+
+            solutions.push(board.slice());
+            return;
+        }
+
+        for(let col = 0; col < n; col++){
+
+            if(isSafe(board, row, col, n)){
+
+                board[row] = col;
+
+                backtrack(row + 1);
+
+                board[row] = -1;
+                backtracks++;
+            }
+        }
+    }
+
+    backtrack(0);
+
+    let output = "";
+
+    output += "N = " + n + "\n";
+    output += "Number of Solutions : " + solutions.length + "\n";
+    output += "Backtracks : " + backtracks + "\n\n";
+
+    if(solutions.length > 0){
+
+        output += "First Solution:\n";
+        output += solutions[0].join(" ") + "\n";
+    }
+
+    document.getElementById("result").innerText = output;
+
+    displayBoard(solutions[0], n);
+}
+
+
+function displayBoard(solution, n){
+
+    let boardDiv = document.getElementById("board");
+
+    boardDiv.innerHTML = "";
+
+    if(!solution)
+        return;
+
+    let grid = document.createElement("div");
+
+    grid.className = "board";
+    grid.style.gridTemplateColumns = `repeat(${n}, 35px)`;
+
+    for(let row = 0; row < n; row++){
+
+        for(let col = 0; col < n; col++){
+
+            let cell = document.createElement("div");
+
+            cell.className = "cell";
+
+            if(solution[row] === col)
+                cell.innerText = "Q";
+            else
+                cell.innerText = ".";
+
+            grid.appendChild(cell);
+        }
+    }
+
+    boardDiv.appendChild(grid);
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Campus Storage Bin Planner</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background:#f2f2f2;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            margin:0;
+        }
+
+        .container{
+            width:700px;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px gray;
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        label{
+            font-weight:bold;
+            display:block;
+            margin-top:12px;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            box-sizing:border-box;
+            margin-top:8px;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            background:#007BFF;
+            color:white;
+            border:none;
+            font-size:16px;
+            cursor:pointer;
+            margin-top:15px;
+        }
+
+        button:hover{
+            background:#0056b3;
+        }
+
+        .result{
+            margin-top:20px;
+            padding:10px;
+            background:#f8f8f8;
+            border-radius:5px;
+        }
+
+        pre{
+            white-space:pre-wrap;
+            font-size:15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Campus Storage Bin Planner</h2>
+
+    <p>
+        Compare First Fit, First Fit Decreasing and
+        Best Fit Decreasing approximation algorithms.
+    </p>
+
+    <label>Item Sizes</label>
+
+    <input
+        type="text"
+        id="items"
+        value="0.5,0.7,0.3,0.9,0.2,0.6,0.8,0.4,0.1,0.5"
+    >
+
+    <label>Bin Capacity</label>
+
+    <input
+        type="number"
+        id="capacity"
+        value="1"
+        step="0.1"
+    >
+
+    <button onclick="calculatePacking()">
+        Optimize Storage
+    </button>
+
+    <div class="result">
+
+        <h3>Result</h3>
+
+        <pre id="result">
+Click "Optimize Storage" to view the result.
+        </pre>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const EPSILON = 0.000001;
+
+
+/* --------------------------------
+   FIRST FIT
+-------------------------------- */
+
+function firstFit(items, capacity){
+
+    let bins = [];
+
+    for(let item of items){
+
+        let placed = false;
+
+        for(let i = 0; i < bins.length; i++){
+
+            /*
+               EPSILON avoids JavaScript
+               floating-point calculation errors.
+            */
+
+            if(bins[i].remaining + EPSILON >= item){
+
+                bins[i].items.push(item);
+
+                bins[i].remaining =
+                    bins[i].remaining - item;
+
+                placed = true;
+
+                break;
+            }
+        }
+
+
+        if(!placed){
+
+            bins.push({
+
+                items: [item],
+
+                remaining: capacity - item
+
+            });
+        }
+    }
+
+    return bins;
+}
+
+
+/* --------------------------------
+   FIRST FIT DECREASING
+-------------------------------- */
+
+function firstFitDecreasing(items, capacity){
+
+    let sortedItems = [...items];
+
+    sortedItems.sort(function(a, b){
+
+        return b - a;
+
+    });
+
+    return firstFit(
+        sortedItems,
+        capacity
+    );
+}
+
+
+/* --------------------------------
+   BEST FIT DECREASING
+-------------------------------- */
+
+function bestFitDecreasing(items, capacity){
+
+    let sortedItems = [...items];
+
+    sortedItems.sort(function(a, b){
+
+        return b - a;
+
+    });
+
+
+    let bins = [];
+
+
+    for(let item of sortedItems){
+
+        let bestIndex = -1;
+
+        let smallestRemaining =
+            Infinity;
+
+
+        for(let i = 0; i < bins.length; i++){
+
+            let remaining =
+                bins[i].remaining - item;
+
+
+            /*
+               Check whether the item fits.
+
+               EPSILON handles values such as:
+
+               0.19999999999999996
+
+               which should mathematically be 0.2.
+            */
+
+            if(
+                remaining + EPSILON >= 0 &&
+                remaining < smallestRemaining
+            ){
+
+                smallestRemaining =
+                    remaining;
+
+                bestIndex = i;
+            }
+        }
+
+
+        if(bestIndex === -1){
+
+            bins.push({
+
+                items: [item],
+
+                remaining:
+                    capacity - item
+
+            });
+
+        }
+        else{
+
+            bins[bestIndex].items.push(item);
+
+            bins[bestIndex].remaining =
+                bins[bestIndex].remaining - item;
+        }
+    }
+
+
+    return bins;
+}
+
+
+/* --------------------------------
+   DISPLAY BINS
+-------------------------------- */
+
+function displayBins(name, bins){
+
+    let output = "";
+
+    output +=
+        name +
+        " : " +
+        bins.length +
+        " bins\n";
+
+
+    for(
+        let i = 0;
+        i < bins.length;
+        i++
+    ){
+
+        let used = 0;
+
+
+        for(
+            let item of bins[i].items
+        ){
+
+            used += item;
+        }
+
+
+        output +=
+            "Bin " +
+            (i + 1) +
+            " : [" +
+            bins[i].items
+                .map(function(x){
+
+                    return x.toFixed(1);
+
+                })
+                .join(", ") +
+            "] | Used = " +
+            used.toFixed(1) +
+            "\n";
+    }
+
+
+    return output;
+}
+
+
+/* --------------------------------
+   MAIN FUNCTION
+-------------------------------- */
+
+function calculatePacking(){
+
+    let text =
+        document.getElementById(
+            "items"
+        ).value;
+
+
+    let capacity =
+        parseFloat(
+            document.getElementById(
+                "capacity"
+            ).value
+        );
+
+
+    /*
+       Convert input string into
+       an array of numbers.
+    */
+
+    let items =
+        text
+        .split(",")
+        .map(function(x){
+
+            return parseFloat(
+                x.trim()
+            );
+
+        })
+        .filter(function(x){
+
+            return !isNaN(x);
+
+        });
+
+
+    /* Check input */
+
+    if(
+        items.length === 0 ||
+        capacity <= 0
+    ){
+
+        alert(
+            "Enter valid item sizes and bin capacity."
+        );
+
+        return;
+    }
+
+
+    /* Check whether any item is too large */
+
+    for(
+        let item of items
+    ){
+
+        if(item > capacity){
+
+            alert(
+                "An item is larger than the bin capacity."
+            );
+
+            return;
+        }
+    }
+
+
+    /* Calculate total weight */
+
+    let total =
+        items.reduce(
+            function(sum, item){
+
+                return sum + item;
+
+            },
+            0
+        );
+
+
+    /*
+       Lower bound:
+
+       ceil(total weight / capacity)
+    */
+
+    let lowerBound =
+        Math.ceil(
+            total / capacity
+        );
+
+
+    /* Run algorithms */
+
+    let ff =
+        firstFit(
+            items,
+            capacity
+        );
+
+
+    let ffd =
+        firstFitDecreasing(
+            items,
+            capacity
+        );
+
+
+    let bfd =
+        bestFitDecreasing(
+            items,
+            capacity
+        );
+
+
+    /* Build output */
+
+    let output = "";
+
+
+    output +=
+        "Items : " +
+        items.join(", ") +
+        "\n";
+
+
+    output +=
+        "Bin Capacity : " +
+        capacity +
+        "\n";
+
+
+    output +=
+        "Total Weight : " +
+        total.toFixed(1) +
+        "\n";
+
+
+    output +=
+        "Lower Bound : " +
+        lowerBound +
+        "\n\n";
+
+
+    /* First Fit */
+
+    output +=
+        displayBins(
+            "First Fit (FF)",
+            ff
+        );
+
+
+    output += "\n";
+
+
+    /* First Fit Decreasing */
+
+    output +=
+        displayBins(
+            "First Fit Decreasing (FFD)",
+            ffd
+        );
+
+
+    output += "\n";
+
+
+    /* Best Fit Decreasing */
+
+    output +=
+        displayBins(
+            "Best Fit Decreasing (BFD)",
+            bfd
+        );
+
+
+    /* Summary */
+
+    output +=
+        "\nSummary\n";
+
+
+    output +=
+        "-------------------------\n";
+
+
+    output +=
+        "Lower Bound : " +
+        lowerBound +
+        "\n";
+
+
+    output +=
+        "FF  : " +
+        ff.length +
+        " bins\n";
+
+
+    output +=
+        "FFD : " +
+        ffd.length +
+        " bins\n";
+
+
+    output +=
+        "BFD : " +
+        bfd.length +
+        " bins\n";
+
+
+    /* Display result */
+
+    document.getElementById(
+        "result"
+    ).innerText = output;
+}
+
+</script>
+
+</body>
+</html>

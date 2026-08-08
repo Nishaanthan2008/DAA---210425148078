@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Campus Delivery Route Planner</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background:#f2f2f2;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            margin:0;
+        }
+
+        .container{
+            width:700px;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px gray;
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            background:#007BFF;
+            color:white;
+            border:none;
+            font-size:16px;
+            cursor:pointer;
+            margin-top:15px;
+        }
+
+        button:hover{
+            background:#0056b3;
+        }
+
+        .result{
+            margin-top:20px;
+            padding:10px;
+            background:#f8f8f8;
+            border-radius:5px;
+        }
+
+        pre{
+            white-space:pre-wrap;
+            font-size:15px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+        }
+
+        th, td{
+            border:1px solid #ccc;
+            padding:8px;
+            text-align:center;
+        }
+
+        th{
+            background:#007BFF;
+            color:white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Campus Delivery Route Planner</h2>
+
+    <p>
+        Find the minimum-cost route that visits every campus
+        location exactly once and returns to the starting point.
+    </p>
+
+    <div class="result">
+
+        <h3>Campus Locations</h3>
+
+        <pre>
+A - Main Gate
+B - Library
+C - CSE Block
+D - AIML Block
+E - Hostel
+        </pre>
+
+    </div>
+
+    <button onclick="findRoute()">
+        Find Best Delivery Route
+    </button>
+
+    <div class="result">
+
+        <h3>Cost Matrix</h3>
+
+        <div id="matrix"></div>
+
+    </div>
+
+    <div class="result">
+
+        <h3>Optimal Route</h3>
+
+        <pre id="result"></pre>
+
+    </div>
+
+</div>
+
+<script>
+
+const names = [
+    "Main Gate",
+    "Library",
+    "CSE Block",
+    "AIML Block",
+    "Hostel"
+];
+
+const shortNames = [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+];
+
+const cost = [
+    [0, 10, 8, 9, 7],
+    [10, 0, 10, 5, 6],
+    [8, 10, 0, 8, 9],
+    [9, 5, 8, 0, 6],
+    [7, 6, 9, 6, 0]
+];
+
+
+function displayMatrix(){
+
+    let html = "<table>";
+
+    html += "<tr><th></th>";
+
+    for(let name of shortNames)
+        html += "<th>" + name + "</th>";
+
+    html += "</tr>";
+
+    for(let i = 0; i < cost.length; i++){
+
+        html += "<tr>";
+
+        html += "<th>" + shortNames[i] + "</th>";
+
+        for(let j = 0; j < cost.length; j++){
+
+            html += "<td>" + cost[i][j] + "</td>";
+        }
+
+        html += "</tr>";
+    }
+
+    html += "</table>";
+
+    document.getElementById("matrix").innerHTML = html;
+}
+
+
+function calculateCost(path){
+
+    let total = 0;
+
+    for(let i = 0; i < path.length - 1; i++){
+
+        total += cost[path[i]][path[i + 1]];
+    }
+
+    return total;
+}
+
+
+function tsp(){
+
+    let n = cost.length;
+
+    let bestCost = Infinity;
+    let bestPath = [];
+
+    let visited = new Array(n).fill(false);
+    let currentPath = [0];
+
+    visited[0] = true;
+
+
+    function branchAndBound(current, currentCost){
+
+        if(currentPath.length === n){
+
+            let finalCost =
+                currentCost + cost[current][0];
+
+            if(finalCost < bestCost){
+
+                bestCost = finalCost;
+                bestPath = currentPath.slice();
+                bestPath.push(0);
+            }
+
+            return;
+        }
+
+
+        for(let next = 1; next < n; next++){
+
+            if(!visited[next]){
+
+                let newCost =
+                    currentCost + cost[current][next];
+
+                // Branch and Bound condition
+                if(newCost < bestCost){
+
+                    visited[next] = true;
+                    currentPath.push(next);
+
+                    branchAndBound(next, newCost);
+
+                    currentPath.pop();
+                    visited[next] = false;
+                }
+            }
+        }
+    }
+
+    branchAndBound(0, 0);
+
+    return {
+        path: bestPath,
+        cost: bestCost
+    };
+}
+
+
+function findRoute(){
+
+    let answer = tsp();
+
+    let output = "";
+
+    output += "Optimal Route:\n\n";
+
+    for(let i = 0; i < answer.path.length; i++){
+
+        output += names[answer.path[i]];
+
+        if(i < answer.path.length - 1)
+            output += "  →  ";
+    }
+
+    output += "\n\n";
+
+    output += "Minimum Travel Cost : "
+        + answer.cost;
+
+    output += "\n\nPath Details:\n";
+
+    for(let i = 0; i < answer.path.length - 1; i++){
+
+        let from = answer.path[i];
+        let to = answer.path[i + 1];
+
+        output +=
+            shortNames[from] +
+            " → " +
+            shortNames[to] +
+            " : " +
+            cost[from][to] +
+            "\n";
+    }
+
+    document.getElementById("result").innerText = output;
+}
+
+
+displayMatrix();
+
+</script>
+
+</body>
+</html>
