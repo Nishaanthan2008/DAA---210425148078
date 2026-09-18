@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Sort Performance Analyzer</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background:#f2f2f2;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            margin:0;
+        }
+
+        .container{
+            width:700px;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px gray;
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        label{
+            font-weight:bold;
+            display:block;
+            margin-top:12px;
+        }
+
+        input, select{
+            width:100%;
+            padding:10px;
+            margin-top:8px;
+            box-sizing:border-box;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            background:#007BFF;
+            color:white;
+            border:none;
+            font-size:16px;
+            cursor:pointer;
+            margin-top:15px;
+        }
+
+        button:hover{
+            background:#0056b3;
+        }
+
+        .result{
+            margin-top:20px;
+            padding:10px;
+            background:#f8f8f8;
+            border-radius:5px;
+        }
+
+        pre{
+            white-space:pre-wrap;
+            font-size:15px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+        }
+
+        th, td{
+            border:1px solid #ccc;
+            padding:9px;
+            text-align:center;
+        }
+
+        th{
+            background:#007BFF;
+            color:white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Quick Sort Performance Analyzer</h2>
+
+    <p>
+        Compare Deterministic Quick Sort and Randomized Quick Sort
+        for different types of input arrays.
+    </p>
+
+    <label>Array Size</label>
+
+    <input
+        type="number"
+        id="arraySize"
+        value="1000"
+        min="10"
+        max="5000"
+    >
+
+    <label>Input Type</label>
+
+    <select id="inputType">
+        <option value="random">Random</option>
+        <option value="sorted">Sorted</option>
+        <option value="reverse">Reverse Sorted</option>
+        <option value="nearly">Nearly Sorted</option>
+    </select>
+
+    <button onclick="runComparison()">
+        Compare Quick Sort Algorithms
+    </button>
+
+    <div class="result">
+
+        <h3>Input Information</h3>
+
+        <pre id="inputInfo">
+Select the input type and run the comparison.
+        </pre>
+
+    </div>
+
+    <div class="result">
+
+        <h3>Performance Result</h3>
+
+        <div id="result"></div>
+
+    </div>
+
+    <div class="result">
+
+        <h3>Observation</h3>
+
+        <pre id="observation"></pre>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let comparisons = 0;
+
+
+/* -----------------------------
+   PARTITION
+----------------------------- */
+
+function partition(arr, low, high){
+
+    let pivot = arr[high];
+
+    let i = low - 1;
+
+    for(let j = low; j < high; j++){
+
+        comparisons++;
+
+        if(arr[j] <= pivot){
+
+            i++;
+
+            let temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+        }
+    }
+
+    let temp = arr[i + 1];
+
+    arr[i + 1] = arr[high];
+
+    arr[high] = temp;
+
+    return i + 1;
+}
+
+
+/* -----------------------------
+   DETERMINISTIC QUICK SORT
+----------------------------- */
+
+function deterministicQuickSort(arr, low, high){
+
+    if(low < high){
+
+        let pivotIndex =
+            partition(arr, low, high);
+
+        deterministicQuickSort(
+            arr,
+            low,
+            pivotIndex - 1
+        );
+
+        deterministicQuickSort(
+            arr,
+            pivotIndex + 1,
+            high
+        );
+    }
+}
+
+
+/* -----------------------------
+   RANDOMIZED QUICK SORT
+----------------------------- */
+
+function randomizedQuickSort(arr, low, high){
+
+    if(low < high){
+
+        let randomIndex =
+            Math.floor(
+                Math.random() *
+                (high - low + 1)
+            ) + low;
+
+
+        /* Move random pivot to end */
+
+        let temp = arr[randomIndex];
+
+        arr[randomIndex] = arr[high];
+
+        arr[high] = temp;
+
+
+        let pivotIndex =
+            partition(arr, low, high);
+
+
+        randomizedQuickSort(
+            arr,
+            low,
+            pivotIndex - 1
+        );
+
+        randomizedQuickSort(
+            arr,
+            pivotIndex + 1,
+            high
+        );
+    }
+}
+
+
+/* -----------------------------
+   GENERATE ARRAY
+----------------------------- */
+
+function generateArray(size, type){
+
+    let arr = [];
+
+
+    /* Random Array */
+
+    if(type === "random"){
+
+        for(let i = 0; i < size; i++){
+
+            arr.push(
+                Math.floor(
+                    Math.random() * 10000
+                )
+            );
+        }
+    }
+
+
+    /* Sorted Array */
+
+    else if(type === "sorted"){
+
+        for(let i = 0; i < size; i++){
+
+            arr.push(i);
+        }
+    }
+
+
+    /* Reverse Sorted */
+
+    else if(type === "reverse"){
+
+        for(let i = size; i > 0; i--){
+
+            arr.push(i);
+        }
+    }
+
+
+    /* Nearly Sorted */
+
+    else if(type === "nearly"){
+
+        for(let i = 0; i < size; i++){
+
+            arr.push(i);
+        }
+
+
+        /*
+           Swap a small number
+           of random elements
+        */
+
+        let swaps =
+            Math.floor(size / 20);
+
+
+        for(let i = 0; i < swaps; i++){
+
+            let a =
+                Math.floor(
+                    Math.random() * size
+                );
+
+            let b =
+                Math.floor(
+                    Math.random() * size
+                );
+
+
+            let temp = arr[a];
+
+            arr[a] = arr[b];
+
+            arr[b] = temp;
+        }
+    }
+
+
+    return arr;
+}
+
+
+/* -----------------------------
+   TEST ALGORITHM
+----------------------------- */
+
+function testAlgorithm(sortFunction, originalArray){
+
+    let arr = [...originalArray];
+
+    comparisons = 0;
+
+
+    let start =
+        performance.now();
+
+
+    sortFunction(
+        arr,
+        0,
+        arr.length - 1
+    );
+
+
+    let end =
+        performance.now();
+
+
+    return {
+
+        comparisons: comparisons,
+
+        time: end - start
+    };
+}
+
+
+/* -----------------------------
+   MAIN FUNCTION
+----------------------------- */
+
+function runComparison(){
+
+    let size =
+        parseInt(
+            document.getElementById(
+                "arraySize"
+            ).value
+        );
+
+
+    let type =
+        document.getElementById(
+            "inputType"
+        ).value;
+
+
+    if(
+        isNaN(size) ||
+        size < 10 ||
+        size > 5000
+    ){
+
+        alert(
+            "Enter an array size between 10 and 5000."
+        );
+
+        return;
+    }
+
+
+    let arr =
+        generateArray(
+            size,
+            type
+        );
+
+
+    /* Run Deterministic Quick Sort */
+
+    let deterministicResult =
+        testAlgorithm(
+            deterministicQuickSort,
+            arr
+        );
+
+
+    /* Run Randomized Quick Sort */
+
+    let randomizedResult =
+        testAlgorithm(
+            randomizedQuickSort,
+            arr
+        );
+
+
+    /* Input type name */
+
+    let typeName = "";
+
+    if(type === "random")
+        typeName = "Random";
+
+    else if(type === "sorted")
+        typeName = "Sorted";
+
+    else if(type === "reverse")
+        typeName = "Reverse Sorted";
+
+    else
+        typeName = "Nearly Sorted";
+
+
+    /* Display input */
+
+    document.getElementById(
+        "inputInfo"
+    ).innerText =
+        "Array Size : " +
+        size +
+        "\nInput Type : " +
+        typeName;
+
+
+    /* Display table */
+
+    let html = `
+
+        <table>
+
+            <tr>
+                <th>Algorithm</th>
+                <th>Comparisons</th>
+                <th>Time (ms)</th>
+            </tr>
+
+            <tr>
+
+                <td>
+                    Deterministic Quick Sort
+                </td>
+
+                <td>
+                    ${deterministicResult.comparisons}
+                </td>
+
+                <td>
+                    ${deterministicResult.time.toFixed(3)}
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td>
+                    Randomized Quick Sort
+                </td>
+
+                <td>
+                    ${randomizedResult.comparisons}
+                </td>
+
+                <td>
+                    ${randomizedResult.time.toFixed(3)}
+                </td>
+
+            </tr>
+
+        </table>
+    `;
+
+
+    document.getElementById(
+        "result"
+    ).innerHTML = html;
+
+
+    /* Observation */
+
+    let observation = "";
+
+
+    if(
+        type === "sorted" ||
+        type === "reverse"
+    ){
+
+        observation +=
+            "Deterministic Quick Sort performs poorly ";
+            
+        observation +=
+            "because the last element is repeatedly chosen as pivot.\n\n";
+
+        observation +=
+            "This creates highly unbalanced partitions and may lead to O(n²) performance.\n\n";
+
+        observation +=
+            "Randomized Quick Sort selects the pivot randomly and therefore has expected O(n log n) performance.";
+    }
+
+    else{
+
+        observation +=
+            "Both algorithms perform efficiently for this input.\n\n";
+
+        observation +=
+            "Randomized Quick Sort reduces the chance of repeatedly selecting a poor pivot.";
+    }
+
+
+    document.getElementById(
+        "observation"
+    ).innerText = observation;
+}
+
+</script>
+
+</body>
+</html>
